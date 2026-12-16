@@ -30,7 +30,11 @@ start = (ROOT / "START.md").read_text(encoding="utf-8")
 v = re.search(r"手順書 (v[\d.]+)）", start).group(1)
 if not start.rstrip().endswith(f"END-OF-START {v}"):
     bad.append("START.md 末尾の版の印が違う")
-if f"/{v}/START.md" not in (ROOT / "README.md").read_text(encoding="utf-8"):
-    bad.append("README の貼る文の版が START.md と違う")
+# 公開する時だけ（--release）：貼る文が固定した commit の START.md と、今の START.md が同じか
+if "--release" in sys.argv:
+    m = re.search(r"claude-work-sync/([0-9a-f]{40})/START\.md", (ROOT / "README.md").read_text(encoding="utf-8"))
+    pinned = m and subprocess.run(["git", "show", f"{m[1]}:START.md"], cwd=ROOT, capture_output=True, encoding="utf-8").stdout
+    if pinned != start:
+        bad.append("README の貼る文が指す START.md が、今の START.md と違う")
 print("\n".join(bad) or f"公開前チェック: 問題なし（{v}、{len(files)}ファイル）")
 sys.exit(bool(bad))
