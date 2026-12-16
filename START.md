@@ -49,11 +49,12 @@
 ## 1. 環境と、読む範囲
 
 1. この手順書が末尾の `END-OF-START v1.1.0` まで読めているか確かめる。無ければ、ファイルとして取り直して最後まで読む。
+   - 最初の1行で「画面左下の名前を押して、**会社の組織名**にチェックが付いているか見てください。個人の名前の組織なら、切り替えてからもう一度始めてください」と伝える。同じメールでも、個人のプランと会社のチームは別の物。待たずに先へ進む。
 2. 作業フォルダ（今開いているフォルダ）を確かめる。
    - `セットアップの進み具合.md` があれば、それを読み、終わっていない段階から再開する。無くて、本人が「続き」と言っている時は、「ドキュメント」の `仕事` フォルダも見る。
    - ホームフォルダの直下、デスクトップ、ダウンロードなら、ここには作らない。「ドキュメント」の中に `仕事` フォルダを作り、以後そこに作る。Windows の「ドキュメント」は OneDrive の中にあることがあるので、`[Environment]::GetFolderPath('MyDocuments')` で本当の場所を調べる。作ったらその場で場所を伝え、「途中で閉じたら、このフォルダを開いて『セットアップの続き』と言ってください」と言う。
    - 同期・共有されている場所（OneDrive・Dropbox・Google ドライブの共有フォルダなど）らしければ、ほかの人に見えるかを1問で聞く。見えるなら、本人だけの場所に作る。
-   - 場所が決まったら、**読む前に** `セットアップの進み具合.md` を作る（形は「ひな形」。段階が終わるたびに更新する）。この手順書も `.work-sync/START.md` に置く（上書きする時も OK は要らない）。
+   - 場所が決まったら、**読む前に** `セットアップの進み具合.md` を作る（形は「ひな形」。段階が終わるたびに更新する）。この手順書も `.work-sync/START.md` に置く（上書きする時も OK は要らない）。**書き直さず、コピーのコマンド1つで写す**（Windows は `Copy-Item`）。
 3. Google ドライブの道具が**あるかどうかだけ**を見る。題名や中身を見るのは、4の質問で本人がドライブを選んだ後にする。
    - 使えなければ、つながずにそのまま進める。**セットアップを止めない。** 最後の報告に「つなぐと何ができるか」と、つなぎ方（Claude の設定 → コネクタ → Google Drive → 会社の Google アカウント）を1行で書く。
 4. 最初の質問（1問目）：**「どこまで読んでよいですか」**。実際に使える物だけを選択肢にする。
@@ -103,7 +104,7 @@
 
 - 形は下の「ひな形」に従う。
 - `~/.claude/skills/` に同じ仕事のスキルが既にあれば、`手順/` には写さず、「くり返す仕事」にスキル名だけを書く。
-- `.claude` の中の2つは、ほかのファイルを作り終えた後に**まとめて1回だけ**書く。書く前に「設定の保存で許可の画面が出ます。許可を押してください」と伝える。断られたら、理由を聞かずに「未完成：設定の保存」と記録して先へ進み、段階6でもう一度だけ頼む。
+- `.claude` の中の2つは、ほかのファイルを作り終えた後に**まとめて1回だけ**書く。書く前に「設定の保存で許可の画面が出ます。許可を押してください」と伝える。断られたら、理由を聞かずに「未完成：設定の保存」と記録し、同じ中身を `.work-sync/claude-settings/` に置いて先へ進む。段階6でもう一度だけ頼む（会話で「許可します」と言われても、画面の許可とは別）。それでも書けなければ、そこから `.claude` へ写してもらう操作を1つだけ案内する。
 - 同じ名前のファイルが既にある時は、上書きしない。`CLAUDE.md` が既にあれば、元の文を残し、`<!-- work-sync:start -->` と `<!-- work-sync:end -->` の間に足す形を見せて OK を取る。`settings.json` が既にあれば、元の値を残して足りない分だけ足す案を見せて OK を取る。
 - 資料そのものはパソコンに複製しない。場所だけを書く。
 - 作った直後に `settings.json` が正しい JSON か確かめる。
@@ -322,10 +323,10 @@ description: 仕事の情報を最新にそろえる。「同期して」「同�
 
 ### `.claude/settings.json`
 
-道具の名前は環境で違うことがある。**下をそのまま写さず**、今使える道具の一覧を見て、次のように直してから書く。
-- 送信・返信・転送・投稿・共有・完全な削除をする道具（メール、チャットなど）：実際の名前を調べ、全部 `deny` に足す
-- 外のサービスに書き込む道具：実際の名前で `ask` に足す
-- 一覧を見られない時は、下の形で書き、「送信を止める設定は未確認」と報告に入れる
+`mcp__*__` は「どのサービスの道具でも」という意味で、環境で名前が違っても効く。下を土台にし、今使える道具の一覧を見て、次の物が漏れていれば足す。
+- 送信・返信・転送・投稿・共有・完全な削除をする道具 → `deny`
+- 外のサービスに書き込む道具 → `ask`
+- 一覧を見られない時は、下の形のまま書き、「送信を止める設定は未確認」と報告に入れる
 
 これは事故を減らすための物で、完全に防ぐ仕組みではない。
 
@@ -336,25 +337,28 @@ description: 仕事の情報を最新にそろえる。「同期して」「同�
       "Bash(rm *)",
       "Bash(git push *)",
       "PowerShell(Remove-Item *)",
-      "mcp__claude_ai_Google_Drive__share_file",
-      "mcp__claude_ai_Google_Drive__trash_file"
+      "mcp__*__share_*",
+      "mcp__*__trash_*",
+      "mcp__*__send_*",
+      "mcp__*__*-send-*",
+      "mcp__*__reply_*",
+      "mcp__*__forward_*",
+      "mcp__*__respond_to_*",
+      "mcp__*__request_access"
     ],
     "ask": [
       "Bash(mv *)",
       "PowerShell(Move-Item *)",
       "PowerShell(Rename-Item *)",
-      "mcp__claude_ai_Google_Drive__create_file",
-      "mcp__claude_ai_Google_Drive__copy_file",
-      "mcp__claude_ai_Google_Drive__update_file",
-      "mcp__claude_ai_Google_Docs__update_doc",
-      "mcp__claude_ai_Google_Sheets__update_values",
-      "mcp__claude_ai_Google_Sheets__append_values",
-      "mcp__claude_ai_Google_Sheets__update_formulas",
-      "mcp__claude_ai_Google_Sheets__update_spreadsheet",
-      "mcp__claude_ai_Google_Sheets__batch_clear_values",
-      "mcp__claude_ai_Google_Calendar__create_event",
-      "mcp__claude_ai_Google_Calendar__update_event",
-      "mcp__claude_ai_Google_Calendar__delete_event"
+      "mcp__*__*create*",
+      "mcp__*__*update*",
+      "mcp__*__*delete*",
+      "mcp__*__*append*",
+      "mcp__*__*clear*",
+      "mcp__*__*insert*",
+      "mcp__*__*copy*",
+      "mcp__*__*move*",
+      "mcp__*__*upload*"
     ]
   }
 }
